@@ -12,4 +12,7 @@ cd "$D" || exit 1
 export GBARECOMP_PRESENT_IN_PLACE=0 GBARECOMP_AUDIO_STEREO=1 GBARECOMP_EXPERIMENTAL_FIXES=1 GSR_HOST_EFFECTS=1 \
   GSR_GPU_FIELD=1 GSR_GPU_FIELD_ONLY=1 GSR_FRAME_REWIND=1 GSR_SCREEN_FILTERS=1 GSR_UNPACKER_CATCH=1 \
   GBARECOMP_SELFHEAL_RAM=1 GBARECOMP_HEAL_CACHE="$D/recomp_cache" GBARECOMP_SELFHEAL_RECOMPILE=0
+# The engine opens the first controller only. On the Thor that is the built-in pad's raw device, which InputPlumber
+# takes over and re-exposes as a virtual DualSense: skip the raw one so the engine opens the DualSense.
+export SDL_GAMECONTROLLER_IGNORE_DEVICES="${SDL_GAMECONTROLLER_IGNORE_DEVICES:+$SDL_GAMECONTROLLER_IGNORE_DEVICES,}0x2020/0x3001"
 exec ./GoldenSunRecomp --rom "$ROM" --save "$D/user/golden_sun.sav" --user-directory "$D/user" --fullscreen "$@"
