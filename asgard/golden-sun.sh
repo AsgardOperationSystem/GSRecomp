@@ -7,6 +7,11 @@ ROM="${GS_ROM:-/storage/roms/gba/0171 - Golden Sun (U)(Mode7).gba}"
 [ -f "$ROM" ] || { echo "golden-sun: no ROM at $ROM (set GS_ROM)" >&2; exit 1; }
 mkdir -p "$D/user" "$D/recomp_cache"
 cd "$D" || exit 1
+# The engine's default pad layout is positional (GBA A = the bottom face button, B = the right one); the Thor prints A
+# on the right and B at the bottom, and Asgard plays by the printed letters (GAME-11). First start only: rebinding in
+# the game (F1 > Controls) writes this file and is kept.
+[ -f user/keybinds.ini ] || printf '%s\n' '; Asgard: the Thor'"'"'s printed A and B (SDL: b = right, a = bottom)' \
+  '[player1_pad]' 'a=b' 'b=a' >user/keybinds.ini
 # What upstream's launcher sets for a player build; no run-time compiler on the Thor, so code first built in RAM runs
 # through the engine's interpreter (GBARECOMP_SELFHEAL_RECOMPILE=0 stops it looking for one).
 export GBARECOMP_PRESENT_IN_PLACE=0 GBARECOMP_AUDIO_STEREO=1 GBARECOMP_EXPERIMENTAL_FIXES=1 GSR_HOST_EFFECTS=1 \
