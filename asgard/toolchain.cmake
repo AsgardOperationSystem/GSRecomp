@@ -22,3 +22,11 @@ set(CMAKE_FIND_ROOT_PATH_MODE_PROGRAM NEVER)
 set(CMAKE_FIND_ROOT_PATH_MODE_LIBRARY ONLY)
 set(CMAKE_FIND_ROOT_PATH_MODE_INCLUDE ONLY)
 set(CMAKE_FIND_ROOT_PATH_MODE_PACKAGE ONLY)
+# Upstream links its Linux programs with -static-libstdc++ so they run on any distro.
+# Asgard's toolchain has no libstdc++.a, and the Thor has the same libstdc++.so.6.0.36 as
+# this toolchain, so the C++ driver is wrapped to drop those flags (and -static-libgcc, which
+# would leave the shared libstdc++ without libgcc_s) and link the shared ones.
+set(_asgard_wrap "${CMAKE_BINARY_DIR}/asgard-g++")
+file(WRITE "${_asgard_wrap}" "#!/bin/sh\nfor a; do shift; case \"$a\" in -static-libstdc++|-static-libgcc) ;; *) set -- \"$@\" \"$a\" ;; esac; done\nexec ${_asgard_gxx} \"$@\"\n")
+file(CHMOD "${_asgard_wrap}" PERMISSIONS OWNER_READ OWNER_WRITE OWNER_EXECUTE GROUP_READ GROUP_EXECUTE WORLD_READ WORLD_EXECUTE)
+set(CMAKE_CXX_COMPILER "${_asgard_wrap}")

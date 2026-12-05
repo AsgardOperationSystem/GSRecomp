@@ -91,7 +91,8 @@ generate() {
     done
 }
 cross() {
-    $CMAKE -S "$1" -B "$2" -G Ninja -DCMAKE_MAKE_PROGRAM=$NINJA -DCMAKE_TOOLCHAIN_FILE=/port/asgard/toolchain.cmake \
+    src=$1 bld=$2; shift 2
+    $CMAKE -S "$src" -B "$bld" -G Ninja -DCMAKE_MAKE_PROGRAM=$NINJA -DCMAKE_TOOLCHAIN_FILE=/port/asgard/toolchain.cmake \
         -DGBARECOMP_ROOT=/port/engine -DCMAKE_BUILD_TYPE=Release \
         "-DCMAKE_CXX_FLAGS_RELEASE=-O2 -DNDEBUG" "-DCMAKE_C_FLAGS_RELEASE=-O2 -DNDEBUG" \
         -DGSR_RELEASE_VERSION=asgard-thor -DGSR_LINUX_DEV_LAUNCHER=OFF "$@" >/dev/null
