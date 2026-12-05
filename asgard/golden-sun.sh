@@ -15,4 +15,8 @@ export GBARECOMP_PRESENT_IN_PLACE=0 GBARECOMP_AUDIO_STEREO=1 GBARECOMP_EXPERIMEN
 # The engine opens the first controller only. On the Thor that is the built-in pad's raw device, which InputPlumber
 # takes over and re-exposes as a virtual DualSense: skip the raw one so the engine opens the DualSense.
 export SDL_GAMECONTROLLER_IGNORE_DEVICES="${SDL_GAMECONTROLLER_IGNORE_DEVICES:+$SDL_GAMECONTROLLER_IGNORE_DEVICES,}0x2020/0x3001"
+# SDL2 drops pad input while none of its windows has keyboard focus; under Wayland it follows one seat, and on the
+# Thor that can be sway's seat1 (the bottom touch screen's, no keyboard), so the game never gets focus. Read the pad
+# regardless.
+export SDL_JOYSTICK_ALLOW_BACKGROUND_EVENTS=1
 exec ./GoldenSunRecomp --rom "$ROM" --save "$D/user/golden_sun.sav" --user-directory "$D/user" --fullscreen "$@"
