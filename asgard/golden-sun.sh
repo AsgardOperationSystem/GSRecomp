@@ -1,0 +1,15 @@
+#!/bin/sh
+# Golden Sun (The Broken Seal) on the AYN Thor: Golden Sun Recompiled (github.com/Shmargus/GSRecomp, branch asgard-thor,
+# asgard/build-thor.sh), the GBA game statically recompiled to aarch64 from the player's own ROM (USA/Europe).
+# Saves and savestates stay in this folder's user/; the run-time cache in recomp_cache/.
+D="$(dirname "$(readlink -f "$0")")"
+ROM="${GS_ROM:-/storage/roms/gba/0171 - Golden Sun (U)(Mode7).gba}"
+[ -f "$ROM" ] || { echo "golden-sun: no ROM at $ROM (set GS_ROM)" >&2; exit 1; }
+mkdir -p "$D/user" "$D/recomp_cache"
+cd "$D" || exit 1
+# What upstream's launcher sets for a player build; no run-time compiler on the Thor, so code first built in RAM runs
+# through the engine's interpreter (GBARECOMP_SELFHEAL_RECOMPILE=0 stops it looking for one).
+export GBARECOMP_PRESENT_IN_PLACE=0 GBARECOMP_AUDIO_STEREO=1 GBARECOMP_EXPERIMENTAL_FIXES=1 GSR_HOST_EFFECTS=1 \
+  GSR_GPU_FIELD=1 GSR_GPU_FIELD_ONLY=1 GSR_FRAME_REWIND=1 GSR_SCREEN_FILTERS=1 GSR_UNPACKER_CATCH=1 \
+  GBARECOMP_SELFHEAL_RAM=1 GBARECOMP_HEAL_CACHE="$D/recomp_cache" GBARECOMP_SELFHEAL_RECOMPILE=0
+exec ./GoldenSunRecomp --rom "$ROM" --save "$D/user/golden_sun.sav" --user-directory "$D/user" --fullscreen "$@"
