@@ -24,8 +24,8 @@ cd "$D" || exit 1
 export GBARECOMP_PRESENT_IN_PLACE=0 GBARECOMP_AUDIO_STEREO=1 GBARECOMP_EXPERIMENTAL_FIXES=1 GSR_HOST_EFFECTS=1 \
   GSR_GPU_FIELD=1 GSR_GPU_FIELD_ONLY=1 GSR_FRAME_REWIND=1 GSR_SCREEN_FILTERS=1 GSR_UNPACKER_CATCH=1 \
   GBARECOMP_SELFHEAL_RAM=1 GBARECOMP_HEAL_CACHE="$D/$CACHE" GBARECOMP_SELFHEAL_RECOMPILE=0
-# The GBA mix carries a steady 8-bit noise floor above ~8 kHz that the console's own speaker hid; on the Thor's
-# speaker (Joey's EQ lifts it 12-15 dB) it hisses. A gentle low-pass at 8 kHz takes it out (audio_lowpass.h).
+# Outdoors the game plays a steady sound above ~8 kHz (its ambience) that the console's own speaker played much softer;
+# on the Thor's speaker (Joey's EQ lifts it 12-15 dB) it hisses. A gentle low-pass at 8 kHz tones it down (audio_lowpass.h).
 export GBARECOMP_AUDIO_LOWPASS="${GBARECOMP_AUDIO_LOWPASS:-8000}"
 # The engine opens the first controller only. On the Thor that is the built-in pad's raw device, which InputPlumber
 # takes over and re-exposes as a virtual DualSense: skip the raw one so the engine opens the DualSense.

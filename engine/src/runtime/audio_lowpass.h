@@ -1,10 +1,10 @@
 // audio_lowpass.h: an optional output low-pass for the GBA mix (header-only).
 //
-// The GBA's Direct Sound plays 8-bit samples held at the game's own mixing rate
-// (Golden Sun's is far below the 65536 Hz output), so the mix carries steady
-// quantisation noise and images of the music above ~8 kHz. On the hardware the
-// speaker and its output stage cut most of it; played back raw on a bright
-// speaker (or an EQ that lifts the treble) it is a constant hiss.
+// GBA games have high-frequency content that the console's small speaker and
+// its output stage played much softer: Golden Sun's outdoor ambience (a steady
+// sound above ~8 kHz that stops indoors, likely the noise channel), and the
+// images of 8-bit samples held at the game's mixing rate. Played back raw on a
+// bright speaker (or an EQ that lifts the treble) it is a constant hiss.
 // GBARECOMP_AUDIO_LOWPASS=<Hz> turns on a 2nd-order Butterworth low-pass at that
 // cutoff, run on the 65536 Hz frames before the bridge; unset or 0 keeps the
 // output bit-exact. One filter state per channel (mono or interleaved stereo).
