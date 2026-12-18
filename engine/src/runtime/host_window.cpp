@@ -31,6 +31,7 @@
 #include "host_config_ui.h"
 #include "game_hotkeys.h"
 #include "host_local_music.h"
+#include "audio_lowpass.h"
 #include "host_overlay.h"
 #include "frame_timing.h"
 #include "host_prof_phase.h"
@@ -560,7 +561,8 @@ struct Backend {
     // Android: the picture rate last told to the system (0 = say it again).
     double       told_frame_rate = 0.0;
     int          volume = 100;          // 0..100 gain on pushed samples
-    std::vector<int16_t> volume_buf;    // scratch for gain != 100
+    std::vector<int16_t> volume_buf;    // scratch for gain != 100 or the low-pass
+    AudioLowpass lowpass;                // GBARECOMP_AUDIO_LOWPASS (audio_lowpass.h)
     // What config.ini [Audio] last recorded, so a change from the menu or
     // the Volume Up/Down hotkeys is written once, not every frame.
     int          persisted_volume = 100;
@@ -1378,6 +1380,7 @@ bool HostWindow::open(int scale, int base_w, int base_h, const char* title,
         cfg.preroll_ms  = 250.0;                    // boot pre-roll: hide the cold-start
                                                     // recomp warm-up hitch (drains to target)
         if (rab_init(&b->bridge, &cfg) == 0) b->bridge_ready = true;
+        b->lowpass.configure_from_env(cfg.source_rate);
         b->local_music.attach(b->audio_mtx, b->audio_channels);
         if (local_music_directory_requested)
             b->local_music.preload_directory(local_music_directory,
@@ -1451,6 +1454,7 @@ void HostWindow::push_audio_samples(const int16_t* samples, std::size_t count) {
             b->volume_buf[i * 2] = static_cast<int16_t>(v);
             b->volume_buf[i * 2 + 1] = static_cast<int16_t>(v);
         }
+        b->lowpass.process(b->volume_buf.data(), count, 2);
         SDL_LockMutex(b->audio_mtx);
         rab_push(&b->bridge, b->volume_buf.data(), static_cast<int>(count));
         SDL_UnlockMutex(b->audio_mtx);
@@ -1458,13 +1462,15 @@ void HostWindow::push_audio_samples(const int16_t* samples, std::size_t count) {
     }
 
     // Volume (launcher setting + VolumeUp/Down hotkeys): scale into scratch
-    // before the bridge. 100 = passthrough.
-    if (b->volume != 100) {
+    // before the bridge. 100 = passthrough. The low-pass runs on the same
+    // scratch (in place, so samples may already be volume_buf).
+    if (b->volume != 100 || b->lowpass.enabled()) {
         b->volume_buf.resize(count);
         const int v = b->volume;
         for (std::size_t i = 0; i < count; ++i)
             b->volume_buf[i] = static_cast<int16_t>(
                 (static_cast<int32_t>(samples[i]) * v) / 100);
+        b->lowpass.process(b->volume_buf.data(), count, 1);
         samples = b->volume_buf.data();
     }
 
@@ -2725,11 +2731,12 @@ void HostWindow::push_audio_samples_stereo(const int16_t* samples,
         return;
     }
     const int16_t* input = samples;
-    if (b->volume != 100) {
+    if (b->volume != 100 || b->lowpass.enabled()) {
         b->volume_buf.resize(count * 2);
         for (std::size_t i = 0; i < count * 2; ++i)
             b->volume_buf[i] = static_cast<int16_t>(
                 (static_cast<int32_t>(samples[i]) * b->volume) / 100);
+        b->lowpass.process(b->volume_buf.data(), count, 2);
         input = b->volume_buf.data();
     }
     SDL_LockMutex(b->audio_mtx);

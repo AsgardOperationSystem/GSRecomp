@@ -716,6 +716,11 @@ add_executable(audio_drc_tests tests/audio_drc/test_main.cpp)
 target_include_directories(audio_drc_tests PRIVATE src/runtime)
 add_test(NAME audio_drc_tests COMMAND audio_drc_tests)
 
+# Optional output low-pass for the GBA mix (GBARECOMP_AUDIO_LOWPASS), header-only.
+add_executable(audio_lowpass_tests tests/audio_lowpass/test_main.cpp)
+target_include_directories(audio_lowpass_tests PRIVATE src/runtime)
+add_test(NAME audio_lowpass_tests COMMAND audio_lowpass_tests)
+
 add_executable(ram_overlay_registry_tests
     tests/ram_overlay/registry_test.cpp
     tests/codegen/stubs.cpp)
