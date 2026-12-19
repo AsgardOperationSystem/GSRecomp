@@ -1,3 +1,5 @@
+> **Archived on 2026-12-19.** This was Asgard OS's fork of Shmargus/GSRecomp. Asgard OS moved off GitHub, and this copy no longer gets updates; the original is https://github.com/Shmargus/GSRecomp.
+
 # Golden Sun Recompiled
 
 Native PC ports of **Golden Sun** (The Broken Seal) and **Golden Sun: The Lost
